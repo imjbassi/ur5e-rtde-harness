@@ -117,7 +117,7 @@ Options, in order of least fuss:
 3. **Use `host.docker.internal`** as the host, which Docker Desktop provides
    specifically for this
 
-Every script in `src/` accepts `--host` so you can point at whichever address
+Every script that connects to the robot accepts `--host` so you can point at whichever address
 actually works without editing code.
 
 **Quick check that the port is reachable at all:**

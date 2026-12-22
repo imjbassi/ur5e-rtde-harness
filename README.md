@@ -123,11 +123,11 @@ logs/                  CSV telemetry output lands here
 
 | # | Fault | Method | What's being tested |
 |---|---|---|---|
-| 1 | Connection drop mid-motion | Kill the simulator container while `moveJ` is in flight | Clean exception, hang, or crash? |
-| 2 | Connect to wrong/dead host | Point at an IP with nothing listening | Does it time out cleanly? |
-| 3 | Command after disconnect | Drop the connection, then issue a command on the stale handle | The "bad file descriptor" path from the real traceback |
+| 1 | Connect to wrong/dead host | Point at an IP with nothing listening | Does it time out cleanly? |
+| 2 | Command after disconnect | Drop the connection, then issue a command on the stale handle | The "bad file descriptor" path from the real traceback |
+| 3 | Connection drop mid-motion | Kill the simulator container while `moveJ` is in flight | Clean exception, hang, or crash? |
 | 4 | Control script never starts | Connect while the robot is powered off / brakes engaged | Reproduces `Failed to start control script` |
-| 5 | Protocol version mismatch | Request an unsupported RTDE version | Config-layer failure vs. runtime failure |
+| 5 | Invalid data field | Request a nonexistent RTDE output field | Config-layer failure vs. runtime failure |
 
 Each is documented in [`fault-catalog.md`](fault-catalog.md) with
 method, observed behavior, exit code where relevant, and whether the failure was

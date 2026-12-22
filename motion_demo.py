@@ -50,6 +50,16 @@ VELOCITY = 0.5      # rad/s
 ACCELERATION = 0.3  # rad/s^2
 
 
+class MoveFailed(Exception):
+    """moveJ returned False instead of raising."""
+
+
+def move_checked(rtde_c, target):
+    # moveJ signals some failures only through its bool return value
+    if rtde_c.moveJ(target, VELOCITY, ACCELERATION) is False:
+        raise MoveFailed("moveJ returned False")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
@@ -89,17 +99,20 @@ def main():
     # --- Move -----------------------------------------------------------
     try:
         print("Moving to home position...")
-        rtde_c.moveJ(HOME, VELOCITY, ACCELERATION)
+        move_checked(rtde_c, HOME)
 
         for cycle in range(args.cycles):
             print(f"\nCycle {cycle + 1}/{args.cycles}")
             for i, wp in enumerate(WAYPOINTS):
                 print(f"  waypoint {i + 1}/{len(WAYPOINTS)}")
-                rtde_c.moveJ(wp, VELOCITY, ACCELERATION)
+                move_checked(rtde_c, wp)
 
         print("\nReturning home...")
-        rtde_c.moveJ(HOME, VELOCITY, ACCELERATION)
+        move_checked(rtde_c, HOME)
         print("[OK] Motion sequence complete")
+
+    except MoveFailed as e:
+        print(f"\n[FAIL] Motion failed without an exception: {e}")
 
     except KeyboardInterrupt:
         print("\n[!] Interrupted — stopping robot")

@@ -118,11 +118,17 @@ def fault_stale_handle(args):
     sys.stdout.flush()   # flush before the risky call, so output survives a crash
 
     try:
-        rtde_c.moveJ(HOME, 0.5, 0.3)
-        result("NO ERROR",
-               "The command silently did nothing on a disconnected handle.\n"
-               "  Arguably worse than an exception — a caller has no signal\n"
-               "  that the command never reached the robot.")
+        ok = rtde_c.moveJ(HOME, 0.5, 0.3)
+        if ok is False:
+            result("RETURNED FALSE (no exception)",
+                   "moveJ reported failure through its return value only.\n"
+                   "  Not a crash and not an exception — a caller that ignores\n"
+                   "  the return value has no signal that the move failed.")
+        else:
+            result("NO ERROR",
+                   "The command silently did nothing on a disconnected handle.\n"
+                   "  Arguably worse than an exception — a caller has no signal\n"
+                   "  that the command never reached the robot.")
     except Exception as e:
         result(
             "CAUGHT EXCEPTION",
@@ -162,10 +168,15 @@ def fault_connection_drop(args):
 
     print("\nMoving home first...")
     try:
-        rtde_c.moveJ(HOME, 0.5, 0.3)
+        ok = rtde_c.moveJ(HOME, 0.5, 0.3)
     except Exception as e:
         logger.stop()
         print(f"[FAIL] Could not reach home before injecting the fault: {e}")
+        sys.exit(1)
+    if ok is False:
+        logger.stop()
+        print("[FAIL] Could not reach home before injecting the fault: "
+              "moveJ returned False")
         sys.exit(1)
 
     print(f"\nStarting SLOW long move (gives time to kill the container)")
@@ -198,11 +209,16 @@ def fault_connection_drop(args):
     sys.stdout.flush()
 
     try:
-        rtde_c.moveJ(FAR, 0.1, 0.05)   # deliberately slow
-        result("COMPLETED",
-               "The move finished despite the container being killed.\n"
-               "  Check the telemetry log for gaps — the failure may have\n"
-               "  been silent rather than absent.")
+        ok = rtde_c.moveJ(FAR, 0.1, 0.05)   # deliberately slow
+        if ok is False:
+            result("RETURNED FALSE (no exception)",
+                   "moveJ returned False instead of raising — the move did\n"
+                   "  not finish. Catchable only by checking the return value.")
+        else:
+            result("COMPLETED",
+                   "The move finished despite the container being killed.\n"
+                   "  Check the telemetry log for gaps — the failure may have\n"
+                   "  been silent rather than absent.")
     except Exception as e:
         result(
             "CAUGHT EXCEPTION",
