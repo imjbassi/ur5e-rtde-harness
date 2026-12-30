@@ -4,7 +4,7 @@ A control and fault-characterization harness for UR5e robot arms, built against
 **URSim** — Universal Robots' official simulator — using the same **RTDE**
 (Real-Time Data Exchange) interface that drives real UR5e cells in production.
 
-No physical robot required. Total hardware cost: $0.
+No physical robot is required for the simulator workflow; total hardware cost is $0. The harness code works against URSim, but no URSim or robot results are committed (see Status and limitations).
 
 ![Simulated UR5e running the motion_demo.py waypoint cycle, with live joint-angle telemetry](assets/ur5e_sim.gif)
 
@@ -20,6 +20,12 @@ ramps `moveJ` produces at 0.5 rad/s. Regenerate with
 recorded against a local mock of the `ur_rtde` interfaces (no Docker/URSim on
 the recording machine) — real code path, simulated hardware layer. Against
 real URSim per [`setup.md`](setup.md), the flow is identical.*
+
+---
+
+## Status at a glance
+
+The harness code is implemented, but **the fault catalog is an unfilled template**: no fault results, exit codes, evidence or hardware/URSim runs are committed. The terminal demo was recorded against a mock `ur_rtde` layer, and the simulation GIF is a kinematic rendering. See Status and limitations at the end of this file.
 
 ---
 
@@ -87,7 +93,7 @@ docker run --rm -it -p 5900:5900 -p 6080:6080 \
 #    Power on the robot, release brakes
 
 # 3. Install the client library
-pip install ur_rtde
+pip install -r requirements.txt
 
 # 4. Verify the connection
 python connect_test.py
@@ -113,7 +119,7 @@ telemetry_logger.py    Reusable logger — samples RTDE receive at fixed rate
 fault_harness.py       Deliberate fault injection + behavior characterization
 setup.md               URSim install, networking, teach pendant, WSL2 notes
 rtde-notes.md          How RTDE works, the three interfaces, why segfaults happen
-fault-catalog.md       Every fault: method, observed behavior, evidence
+fault-catalog.md       Fault-by-fault record template (currently unfilled [RECORD] placeholders)
 logs/                  CSV telemetry output lands here
 ```
 
@@ -129,9 +135,7 @@ logs/                  CSV telemetry output lands here
 | 4 | Control script never starts | Connect while the robot is powered off / brakes engaged | Reproduces `Failed to start control script` |
 | 5 | Invalid data field | Request a nonexistent RTDE output field | Config-layer failure vs. runtime failure |
 
-Each is documented in [`fault-catalog.md`](fault-catalog.md) with
-method, observed behavior, exit code where relevant, and whether the failure was
-catchable in Python or killed the process outright.
+Each has a section in [`fault-catalog.md`](fault-catalog.md). As committed, **every result cell is still a `[RECORD: ...]` placeholder**: no observations, exit codes or crash outcomes have been recorded yet. The catalog is a template to fill by running the harness against URSim; do not treat it as results.
 
 **The question the catalog answers:** which RTDE failures can an application
 defend against, and which ones can only be handled by supervising the process
@@ -153,3 +157,39 @@ Same methodology, different layer of the stack.
 Both are built to answer the same question: **when this breaks, what does it
 actually look like from the diagnostic side, and is the failure recoverable
 where you'd expect it to be?**
+
+
+---
+
+## Status and limitations
+
+- The harness code (`connect_test.py`, `motion_demo.py`, `telemetry_logger.py`,
+  `fault_harness.py`) is implemented.
+- The terminal `demo.gif` was recorded against a local mock of the `ur_rtde`
+  interfaces, not URSim and not a robot. `assets/ur5e_sim.gif` is a kinematic
+  rendering from DH parameters, not a URSim capture.
+- `fault-catalog.md` is an **unfilled template**. No fault observations, exit
+  codes, evidence or crash results are committed. Filling it requires a URSim
+  run; outcomes can depend on the `ur_rtde` version and simulator build.
+- The segfault story under "Why this exists" is an unpublished personal
+  anecdote, not a result reproduced by the committed artifacts.
+- The RTDE, port and interface explanations are consistent with Universal
+  Robots documentation as far as checked, but have not been validated here
+  against URSim or hardware.
+
+## Real-robot and simulator safety
+
+Use URSim first. Motion commands (`moveJ`/`moveL`/`servoJ`) move a real arm if
+this harness is pointed at one. Before any real-robot use, verify the network
+target, keep the workspace clear, keep the emergency stop within reach, test at
+low speed and limited joint range, and obtain operator authorization. Fault
+injection deliberately drops connections and commands; never run it on a
+production robot. The authors accept no liability for injury or damage.
+
+## License
+
+Copyright (c) 2026 Jaiveer Bassi.
+
+The code is licensed under the MIT License (see [LICENSE](LICENSE)).
+Documentation, figures and images are licensed under Creative Commons
+Attribution 4.0 International (see [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0)).

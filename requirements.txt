@@ -1,0 +1,2 @@
+# Client bindings for RTDE (tested here for the Python 3.11 CI environment).
+ur_rtde==1.6.6
